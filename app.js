@@ -1,4 +1,4 @@
-import { readingsFor } from './lectionary.js';
+import { collectFor, readingsFor } from './lectionary.js';
 
 const PROGRESS_KEY = 'bcp1662.progress';
 const SETTINGS_KEY = 'bcp1662.settings';
@@ -21,7 +21,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const view = document.getElementById('view');
-const data = await (await fetch('data/lectionary.json')).json();
+const [data, collects] = await Promise.all(['data/lectionary.json', 'data/collects.json'].map(async (url) => (await fetch(url)).json()));
 let progress = load(PROGRESS_KEY, {});
 let settings = { translation: 'KJV', ...load(SETTINGS_KEY, {}) };
 
@@ -97,6 +97,8 @@ function renderDay(iso) {
   const r = readings(iso);
   const done = new Set(progress[iso] || []);
   const stats = yearStats(d.getFullYear());
+  const collect = collectFor(data, collects, d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const prayers = (texts) => texts.map((t) => `<p>${escape(t)}</p>`).join('');
   const office = (key, name) => `
     <section class="office">
       <h2>${name}</h2>
@@ -140,6 +142,12 @@ function renderDay(iso) {
     </div>
     ${office('mp', 'Morning Prayer')}
     ${office('ep', 'Evening Prayer')}
+    <section class="collect">
+      <h2>The Collect for the Day</h2>
+      ${collect.name === r.title ? '' : `<p class="source">${escape(collect.name)}</p>`}
+      ${prayers(collect.texts)}
+      ${collect.also ? `<p class="source">Also said every day in ${collect.also.season}</p>${prayers(collect.also.texts)}` : ''}
+    </section>
     <footer class="year">
       <div class="bar"><span style="width:${(100 * stats.read) / stats.total}%"></span></div>
       <p><strong>${percent(stats)}</strong> of ${d.getFullYear()} read · ${stats.days} ${stats.days === 1 ? 'day' : 'days'} complete</p>

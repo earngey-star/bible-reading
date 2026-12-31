@@ -8,6 +8,8 @@ The readings come from `data/BCP_1662_Lectionary.xls`. After changing the spread
 uv run --with xlrd python3 scripts/build_data.py
 ```
 
+The Collect for the Day comes from `data/collects.json`, taken from `data/Collects_AAPB_1978.pdf`.
+
 `lectionary.js` places the Sundays and movable holy days for any year. Check it with `node --test tests/`.
 
 The app is static files with no build step: serve the repository root with any web server, for example `python3 -m http.server`.

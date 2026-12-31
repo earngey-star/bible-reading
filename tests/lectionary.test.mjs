@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { easter, readingsFor } from '../lectionary.js';
+import { collectFor, easter, readingsFor } from '../lectionary.js';
 
 const data = JSON.parse(fs.readFileSync(new URL('../data/lectionary.json', import.meta.url)));
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
@@ -51,4 +51,46 @@ test('Sundays after Trinity and Advent fall on the right dates', () => {
 test('the leap day reading appears only in leap years', () => {
   assert.equal(readingsFor(data, 2028, 2, 29).mp.l1, 'Deuteronomy 13');
   assert.deepEqual(readingsFor(data, 2028, 2, 29).notes, []);
+});
+
+const collects = JSON.parse(fs.readFileSync(new URL('../data/collects.json', import.meta.url)));
+const collect = (y, m, d) => collectFor(data, collects, y, m, d);
+
+test('every date has a collect', () => {
+  for (const year of [2027, 2028, 2035]) {
+    for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += 86400000) {
+      const d = new Date(t);
+      const c = collect(year, d.getUTCMonth() + 1, d.getUTCDate());
+      assert.ok(c.texts?.length, `${iso(t)} has no collect (${c.name})`);
+    }
+  }
+});
+
+test('weekdays keep the collect of the Sunday or feast before them', () => {
+  assert.equal(collect(2027, 1, 13).name, 'First Sunday after Epiphany');
+  assert.equal(collect(2027, 1, 8).name, 'Epiphany of our Lord');
+  assert.equal(collect(2027, 5, 7).name, 'Ascension Day');
+  assert.equal(collect(2027, 3, 30).name, 'Easter Day');
+  assert.equal(collect(2027, 4, 26).name, 'Fourth Sunday after Easter');
+  assert.equal(collect(2027, 12, 29).name, 'Christmas Day (Nativity of Christ)');
+});
+
+test('holy days use their own collect', () => {
+  assert.equal(collect(2027, 4, 25).name, 'St Mark');
+  assert.equal(collect(2027, 7, 22).name, 'St Mary Magdalen');
+  assert.equal(collect(2027, 3, 26).texts.length, 3);
+});
+
+test('the Sunday next before Advent always takes the 25th Sunday after Trinity', () => {
+  assert.equal(collect(2027, 11, 14).name, 'Sixth Sunday after Epiphany');
+  assert.equal(collect(2027, 11, 21).name, '25th Sunday after Trinity');
+  assert.equal(collect(2027, 11, 23).name, '25th Sunday after Trinity');
+});
+
+test('Advent and Lent add their seasonal collect', () => {
+  assert.equal(collect(2027, 3, 3).name, 'Third Sunday in Lent');
+  assert.equal(collect(2027, 3, 3).also.name, 'Ash Wednesday');
+  assert.equal(collect(2027, 2, 11).also, undefined);
+  assert.equal(collect(2027, 12, 8).also.name, 'First Sunday of Advent');
+  assert.equal(collect(2027, 3, 28).also, undefined);
 });
