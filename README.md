@@ -1,4 +1,4 @@
-# Daily Office
+# Prayer Book Society (NSW) BCP Bible Reading App
 
 A phone-friendly web app for reading the Bible through the year with the Morning and Evening Prayer lectionary of the 1662 Book of Common Prayer. It opens on today's Psalms and lessons, links each one to Bible Gateway, and remembers what you have read on your device.
 

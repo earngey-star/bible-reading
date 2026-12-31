@@ -1,5 +1,5 @@
 // Keeps the app and its readings available offline. Fetches fresh copies when online.
-const CACHE = 'daily-office-v1';
+const CACHE = 'pbs-readings-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lectionary.js', 'data/lectionary.json', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

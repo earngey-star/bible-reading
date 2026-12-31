@@ -1,12 +1,12 @@
 {
-  "name": "Daily Office · 1662 Prayer Book",
-  "short_name": "Daily Office",
+  "name": "Prayer Book Society (NSW) BCP Bible Reading App",
+  "short_name": "PBS Readings",
   "description": "Morning and Evening Prayer readings from the 1662 Book of Common Prayer.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f1e7",
-  "theme_color": "#f6f1e7",
+  "background_color": "#f5f2ea",
+  "theme_color": "#004532",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

@@ -1,12 +1,15 @@
 :root {
-  --paper: #f6f1e7;
-  --card: #fffdf8;
-  --ink: #2a241f;
-  --muted: #7b7064;
-  --rule: #e4dccd;
-  --accent: #8a2432;
-  --accent-soft: #f1dfdc;
-  --gold: #b8892f;
+  --brand: #004532;
+  --brand-gold: #c59f56;
+  --paper: #f5f2ea;
+  --card: #fffefa;
+  --ink: #1c2a24;
+  --muted: #6b7068;
+  --rule: #e2ddd0;
+  --accent: #004532;
+  --accent-soft: #d3e3da;
+  --gold: #c59f56;
+  --gold-text: #8f6f2f;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
@@ -14,14 +17,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1c1916;
-    --card: #26221e;
-    --ink: #eee6d8;
-    --muted: #a39786;
-    --rule: #3a342d;
-    --accent: #e0848f;
-    --accent-soft: #4a2a2e;
-    --gold: #d6aa55;
+    --paper: #0f1a16;
+    --card: #16241f;
+    --ink: #ece7db;
+    --muted: #a0a69c;
+    --rule: #26362f;
+    --accent: #c59f56;
+    --accent-soft: #3d3524;
+    --gold: #c59f56;
+    --gold-text: #d2b273;
   }
 }
 
@@ -41,8 +45,29 @@ body {
 main {
   max-width: 34rem;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 1rem) 1.1rem calc(env(safe-area-inset-bottom) + 6rem);
+  padding: 1rem 1.1rem calc(env(safe-area-inset-bottom) + 6rem);
 }
+
+/* Society band, after the Prayer Book Society logo */
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: calc(env(safe-area-inset-top) + 0.7rem) 1rem 0.7rem;
+  background: var(--brand);
+  color: #fff;
+}
+.brand svg { width: 1.9rem; height: 1.9rem; fill: var(--brand-gold); stroke: none; flex: none; }
+.brand div { display: flex; flex-direction: column; line-height: 1.15; }
+.brand .org {
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.brand .app { font-size: 1.02rem; font-weight: 600; color: var(--brand-gold); letter-spacing: 0.02em; }
 
 a { color: inherit; text-decoration: none; }
 
@@ -137,7 +162,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 .office ol { list-style: none; margin: 0; padding: 0; }
 
@@ -276,7 +301,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-text);
 }
 .feasts { list-style: none; margin: 0; padding: 0; }
 .feasts a {

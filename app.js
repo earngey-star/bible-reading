@@ -241,7 +241,7 @@ function renderSettings() {
     const blob = new Blob([JSON.stringify({ progress, settings }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `daily-office-backup-${today()}.json`;
+    a.download = `pbs-bible-reading-backup-${today()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -255,7 +255,7 @@ function renderSettings() {
       save();
       status.textContent = `Restored progress for ${Object.keys(progress).length} days.`;
     } catch {
-      status.textContent = 'That file is not a Daily Office backup.';
+      status.textContent = 'That file is not a backup from this app.';
     }
   });
 }
