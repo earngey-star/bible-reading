@@ -1,6 +1,6 @@
-# Prayer Book Society (NSW) BCP 1922 Bible Reading App
+# Prayer Book Society (NSW) BCP Bible Reading App (1922 lessons)
 
-A phone-friendly web app for reading the Bible with the Morning and Evening Prayer lessons of the 1922 Revised Tables of Lessons. It is a separate app from the 1662 one in the repository root: it installs under its own name and icon and keeps its own reading progress, with the same look and the Collect for the Day.
+A phone-friendly web app for reading the Bible with the Morning and Evening Prayer lessons of the 1922 Revised Tables of Lessons. It is a separate app from the 1662 one in the repository root: it installs with its own icon and keeps its own reading progress, with the same look and the Collect for the Day.
 
 The 1922 table follows the church year week by week from Advent Sunday, so `lectionary.js` works out which week and day of the table each date falls on, along with the Christmas and Epiphany dates, the holy days and their eves, and the monthly Psalter. Check it with `node --test tests/`.
 

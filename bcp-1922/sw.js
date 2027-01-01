@@ -1,5 +1,5 @@
 // Keeps the app and its readings available offline. Fetches fresh copies when online.
-const CACHE = 'pbs-1922-readings-v1';
+const CACHE = 'pbs-1922-readings-v2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lectionary.js', 'data/lectionary.json', 'data/collects.json', 'manifest.webmanifest', 'icons/icon.svg'];
 
 self.addEventListener('install', (event) => {

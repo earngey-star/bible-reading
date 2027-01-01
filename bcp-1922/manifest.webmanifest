@@ -1,6 +1,6 @@
 {
-  "name": "Prayer Book Society (NSW) BCP 1922 Bible Reading App",
-  "short_name": "PBS 1922",
+  "name": "Prayer Book Society (NSW) BCP Bible Reading App",
+  "short_name": "PBS Readings",
   "description": "Morning and Evening Prayer readings from the 1922 Revised Tables of Lessons.",
   "start_url": "./",
   "scope": "./",
