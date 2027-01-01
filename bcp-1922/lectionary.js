@@ -275,3 +275,52 @@ export function lessonSearch(ref) {
   });
   return { search: parts.join('; '), apocrypha };
 }
+const GOSPEL = /^(Matthew|Mark|Luke|John) (\d+)(?::(\d+))?/;
+const GOSPELS = ['Matthew', 'Mark', 'Luke', 'John'];
+// The Prayer Book's Communion Gospel for days whose lessons include no Gospel.
+const COMMUNION_GOSPELS = {
+  'Circumcision of our Lord': 'Luke 2:15',
+  'St Stephen': 'Matthew 23:34',
+  'Conversion of St Paul': 'Matthew 19:27',
+  'Purification of the Virgin Mary': 'Luke 2:22',
+  'St Mark': 'John 15:1',
+  Whitsunday: 'John 14:15',
+  'St Barnabas': 'John 15:12',
+  Transfiguration: 'Luke 9:28',
+  'St Luke': 'Luke 10:1',
+  'All Saints': 'Matthew 5:1',
+};
+
+// The first Gospel among a day's lessons, or else its Communion Gospel.
+function gospelOn(data, year, month, day) {
+  const r = readingsFor(data, year, month, day);
+  const lessons = [r.mp.l2, r.ep.l2, r.mp.l1, r.ep.l1];
+  const choices = [...lessons.map((l) => l[0]), ...lessons.flatMap((l) => l.slice(1))];
+  const lesson = choices.find((c) => GOSPEL.test(c.ref))?.ref;
+  return lesson ? { ref: lesson, why: 'lesson' } : COMMUNION_GOSPELS[r.title] && { ref: COMMUNION_GOSPELS[r.title], why: 'holy day' };
+}
+
+// The Gospel passage for the day's devotional reading: { book, chapter, verse, step, why }.
+// On a weekday with no Gospel of its own, the reading carries on from Sunday's passage,
+// one section a day, so step counts the sections to move on.
+export function devotionFor(data, year, month, day) {
+  let found = gospelOn(data, year, month, day);
+  let step = 0;
+  const weekday = new Date(utc(year, month, day)).getUTCDay();
+  if (!found) {
+    const sunday = new Date(utc(year, month, day) - weekday * DAY);
+    found = { ...gospelOn(data, sunday.getUTCFullYear(), sunday.getUTCMonth() + 1, sunday.getUTCDate()), why: 'continuing' };
+    step = weekday;
+  }
+  const [, book, chapter, verse = '1'] = found.ref.match(GOSPEL);
+  return { book, chapter: Number(chapter), verse: Number(verse), step, why: found.why };
+}
+
+// Where the day's section is: { book, index } into that Gospel's sections, given the
+// sections of the passage's Gospel. Moving on past the end of a Gospel goes into the next.
+export function sectionPlace(sections, { book, chapter, verse, step }) {
+  const at = sections.findIndex((s) => s.end[0] > chapter || (s.end[0] === chapter && s.end[1] >= verse));
+  const index = at + step;
+  if (index < sections.length) return { book, index };
+  return { book: GOSPELS[(GOSPELS.indexOf(book) + 1) % 4], index: index - sections.length };
+}

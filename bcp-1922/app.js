@@ -1,4 +1,4 @@
-import { collectFor, lessonSearch, readingsFor } from './lectionary.js';
+import { collectFor, devotionFor, lessonSearch, readingsFor, sectionPlace } from './lectionary.js';
 
 const PROGRESS_KEY = 'bcp1922.progress';
 const SETTINGS_KEY = 'bcp1922.settings';
@@ -21,6 +21,9 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 
 const view = document.getElementById('view');
 const [data, collects] = await Promise.all(['data/lectionary.json', 'data/collects.json'].map(async (url) => (await fetch(url)).json()));
+// Ryle's commentary on each Gospel, fetched the first time a day needs it.
+const commentaries = {};
+const commentary = (book) => (commentaries[book] ??= fetch(`data/ryle/${book.toLowerCase()}.json`).then((r) => r.json()));
 let progress = load(PROGRESS_KEY, {});
 let settings = { translation: 'KJV', ...load(SETTINGS_KEY, {}) };
 
@@ -92,7 +95,10 @@ function yearStats(year) {
   return { read, days, total };
 }
 
+let shownDay;
+
 function renderDay(iso) {
+  shownDay = iso;
   const d = parseDate(iso);
   const r = readings(iso);
   const done = new Set(progress[iso] || []);
@@ -163,10 +169,16 @@ function renderDay(iso) {
       ${prayers(collect.texts)}
       ${collect.also ? `<p class="source">Also said every day in ${collect.also.season}</p>${prayers(collect.also.texts)}` : ''}
     </section>
+    <section class="devotion" aria-busy="true">
+      <h2>Devotional Reading</h2>
+      <p class="source">J.C. Ryle, <cite>Expository Thoughts on the Gospels</cite></p>
+    </section>
     <footer class="year">
       <div class="bar"><span style="width:${(100 * stats.read) / stats.total}%"></span></div>
       <p><strong>${percent(stats)}</strong> of ${d.getFullYear()} read · ${stats.days} ${stats.days === 1 ? 'day' : 'days'} complete</p>
     </footer>`;
+
+  showDevotion(iso);
 
   view.querySelectorAll('.check').forEach((button) => {
     button.addEventListener('click', () => {
@@ -182,7 +194,32 @@ function renderDay(iso) {
   });
 }
 
+// Ryle's section on the day's Gospel: his opening and first point, with the rest to expand.
+async function showDevotion(iso) {
+  const d = parseDate(iso);
+  const passage = devotionFor(data, d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const place = sectionPlace(await commentary(passage.book), passage);
+  const section = (await commentary(place.book))[place.index];
+  const card = view.querySelector('.devotion');
+  if (!card || shownDay !== iso) return;
+  const [start, end] = [section.start, section.end];
+  const ref = `${place.book} ${start[0]}:${start[1]}–${end[0] === start[0] ? '' : `${end[0]}:`}${end[1]}`.replace(/(\d+)–\1$/, '$1');
+  const why = { lesson: 'On today’s Gospel lesson', 'holy day': 'On the Gospel for the day', continuing: 'Continuing from Sunday’s Gospel' }[passage.why];
+  // A new point starts with a paragraph that leads with Ryle's bold heading.
+  const points = section.paras.map((p, i) => (i && p.includes('**') ? i : -1)).filter((i) => i > 0);
+  const cut = points[1] ?? Math.min(3, section.paras.length);
+  const para = (p) => `<p>${escape(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p>`;
+  card.removeAttribute('aria-busy');
+  card.innerHTML = `
+    <h2>Devotional Reading</h2>
+    <p class="source">${why} · J.C. Ryle, <cite>Expository Thoughts on ${place.book}</cite></p>
+    <a class="devotion-ref" href="${passageUrl('l1', ref)}" target="_blank" rel="noopener">${escape(ref)}${section.title ? ` · ${escape(section.title)}` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6L7 17"/></svg></a>
+    ${section.paras.slice(0, cut).map(para).join('')}
+    ${cut < section.paras.length ? `<details><summary>Continue reading</summary>${section.paras.slice(cut).map(para).join('')}</details>` : ''}`;
+}
+
 function renderCalendar(ym) {
+  shownDay = null;
   const [year, month] = ym.split('-').map(Number);
   const first = new Date(year, month - 1, 1);
   const prev = new Date(year, month - 2, 1);
@@ -231,6 +268,7 @@ function renderCalendar(ym) {
 }
 
 function renderSettings() {
+  shownDay = null;
   view.innerHTML = `
     <h1 class="page-title">Settings</h1>
     <section class="panel">
@@ -254,6 +292,7 @@ function renderSettings() {
       <p>The lessons follow the Revised Tables of Lessons of 1922, which run through the church year week by week from Advent Sunday. The Psalms follow the monthly Psalter, with proper Psalms on Christmas Day, Ash Wednesday, Good Friday, Easter Day, Ascension Day and Whitsunday.</p>
       <p>Where the table gives a choice, every lesson is listed: choose one and keep to that sequence where you can. On Sundays, read at least one of the Gospel lessons. On the eve of a holy day, the lessons for its First Evensong are offered as another choice.</p>
       <p>A holy day’s lessons replace the day’s own, even on a Sunday, except on Advent Sunday, Palm Sunday, Easter Day, Whitsunday and Trinity Sunday, on Ash Wednesday, in Holy Week, on the Monday and Tuesday of Easter and Whitsun weeks, and on Ascension Day.</p>
+      <p>The devotional reading is from J.C. Ryle’s <em>Expository Thoughts on the Gospels</em> (1856–1873), written for family prayers and private reading. It follows the first Gospel among the day’s lessons. On a holy day with no Gospel lesson it follows the Prayer Book’s Gospel for the day, and on a weekday with no Gospel lesson it carries on from Sunday’s passage. Ryle’s text is from Grace Gems.</p>
       <p>In long years the table allows the lessons omitted after the Epiphany in place of weeks 23 to 26 after Trinity. The app keeps the Trinity lessons and always reads the Sunday and week next before Advent last.</p>
       <p>To keep the app on your home screen, open it in your browser and choose <em>Add to Home Screen</em>.</p>
     </section>`;

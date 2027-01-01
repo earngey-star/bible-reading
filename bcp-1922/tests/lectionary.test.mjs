@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { collectFor, lessonSearch, readingsFor } from '../lectionary.js';
+import { collectFor, devotionFor, lessonSearch, readingsFor, sectionPlace } from '../lectionary.js';
 
 const data = JSON.parse(fs.readFileSync(new URL('../data/lectionary.json', import.meta.url)));
 const collects = JSON.parse(fs.readFileSync(new URL('../data/collects.json', import.meta.url)));
@@ -139,4 +139,44 @@ test('lessons become searches Bible Gateway reads correctly', () => {
   assert.deepEqual(lessonSearch('Prayer of Manasses'), { search: 'Prayer of Manasseh', apocrypha: true });
   assert.equal(lessonSearch('1 Maccabees 2:1–28').apocrypha, true);
   assert.equal(lessonSearch('Ecclesiastes 11–12').apocrypha, false);
+});
+
+const ryle = Object.fromEntries(['Matthew', 'Mark', 'Luke', 'John'].map((book) => [book,
+  JSON.parse(fs.readFileSync(new URL(`../data/ryle/${book.toLowerCase()}.json`, import.meta.url)))]));
+const devotion = (y, m, d) => {
+  const passage = devotionFor(data, y, m, d);
+  const place = sectionPlace(ryle[passage.book], passage);
+  return { ...passage, ...place, section: ryle[place.book][place.index] };
+};
+
+test('the devotional reading follows the day’s Gospel lesson', () => {
+  // 18 January 2027 reads Matthew 12:22–end in the morning; Ryle takes Matthew 12:22–37 first.
+  const d = devotion(2027, 1, 18);
+  assert.equal(d.why, 'lesson');
+  assert.deepEqual([d.book, d.section.start, d.section.end], ['Matthew', [12, 22], [12, 37]]);
+  // Easter Day 2027: the first Gospel is John 20:1–23, the evening lesson.
+  assert.deepEqual(devotion(2027, 3, 28).section.start, [20, 1]);
+});
+
+test('days without a Gospel lesson take the Prayer Book Gospel or carry on from Sunday', () => {
+  const circumcision = devotion(2027, 1, 1);
+  assert.equal(circumcision.why, 'holy day');
+  assert.deepEqual([circumcision.book, circumcision.section.start], ['Luke', [2, 8]]);
+  assert.deepEqual(devotion(2027, 5, 16).section.start, [14, 12]); // Whitsunday's John 14:15 is in Ryle's 14:12–17
+  // The Monday after Whitsunday moves on one section, and Friday five.
+  const monday = devotion(2027, 5, 17);
+  assert.equal(monday.why, 'continuing');
+  assert.deepEqual(monday.section.start, [14, 18]);
+  assert.deepEqual(devotion(2027, 5, 21).section.start, [15, 7]);
+  // After Easter 2027 Sunday's Luke 24:13 runs out by Friday, so the reading goes on into John.
+  assert.deepEqual([devotion(2027, 4, 9).book, devotion(2027, 4, 9).section.start], ['John', [1, 6]]);
+});
+
+test('every date has a devotional reading', () => {
+  for (const year of [2026, 2027, 2028, 2035, 2038]) {
+    for (let t = Date.UTC(year, 0, 1); t < Date.UTC(year + 1, 0, 1); t += 86400000) {
+      const d = new Date(t);
+      assert.ok(devotion(year, d.getUTCMonth() + 1, d.getUTCDate()).section?.paras.length, d.toISOString());
+    }
+  }
 });

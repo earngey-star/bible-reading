@@ -253,6 +253,45 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .collect p:not(.source) { margin: 0.6rem 0 0; font-size: 1.08rem; line-height: 1.5; }
 .collect p:not(.source) + .source { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--rule); }
 
+/* Devotional reading, in the Collect's card style */
+.devotion {
+  margin-top: 1.4rem;
+  padding: 0.9rem 1.2rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+}
+.devotion h2 {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-text);
+}
+.devotion .source { margin: 0.25rem 0 0; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
+.devotion cite { font-style: italic; }
+.devotion-ref { display: inline-block; margin-top: 0.7rem; font-size: 1.15rem; font-style: italic; color: var(--accent); }
+.devotion-ref svg { width: 0.85rem; height: 0.85rem; margin-left: 0.3rem; color: var(--muted); vertical-align: -0.05rem; }
+.devotion p:not(.source) { margin: 0.6rem 0 0; font-size: 1.06rem; line-height: 1.55; }
+.devotion strong { font-weight: 600; color: var(--accent); }
+.devotion[aria-busy] .source { min-height: 6rem; }
+.devotion details { margin-top: 0.2rem; }
+.devotion summary {
+  display: inline-block;
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 2rem;
+  font: 600 0.85rem var(--sans);
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+}
+.devotion summary::-webkit-details-marker { display: none; }
+.devotion details[open] summary { display: none; }
+
 /* Year progress */
 .year { margin-top: 1.8rem; text-align: center; }
 .bar {
