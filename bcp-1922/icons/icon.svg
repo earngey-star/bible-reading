@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#004532"/>
+  <path d="M100 210h60c52 0 84 34 92 86v216H100zM412 210h-60c-52 0-84 34-92 86v216h152z" fill="#c59f56"/>
+  <text x="256" y="150" text-anchor="middle" font-family="Georgia, 'Times New Roman', FreeSerif, serif" font-size="124" font-weight="700" fill="#c59f56">1922</text>
+</svg>

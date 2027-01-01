@@ -1,0 +1,15 @@
+{
+  "name": "Prayer Book Society (NSW) BCP 1922 Bible Reading App",
+  "short_name": "PBS 1922",
+  "description": "Morning and Evening Prayer readings from the 1922 Revised Tables of Lessons.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2ea",
+  "theme_color": "#004532",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
