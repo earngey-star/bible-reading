@@ -14,4 +14,4 @@ The Collect for the Day comes from `data/collects.json`, taken from `data/Collec
 
 The app is static files with no build step: serve the repository root with any web server, for example `python3 -m http.server`.
 
-A separate app for the 1922 Revised Tables of Lessons lives in `bcp-1922/`; see its README.
+A separate app for the 1922 Revised Tables of Lessons lives in `bcp-1922/`, and `bcp-devotional/` adds a devotional reading and On This Day to it; see their READMEs.
